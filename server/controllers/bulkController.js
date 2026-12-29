@@ -328,7 +328,7 @@ const generateBulkCertificates = async (req, res) => {
     });
 
   } catch (error) {
-    fs.appendFileSync(path.join(__dirname, '..', 'error.log'), new Date().toISOString() + '\n' + (error.stack || error) + '\n\n');
+    fs.appendFileSync(path.join(__dirname, '..', 'error.log'), new Date().toISOString() + '\\n' + (error.stack || error) + '\\n\\n');
     console.error('Bulk generation error:', error);
     res.status(500).json({ success: false, message: 'Server Error during bulk generation', error: error.message });
   }
