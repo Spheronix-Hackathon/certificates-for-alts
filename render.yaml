@@ -18,7 +18,7 @@ services:
       - key: JWT_SECRET
         generateValue: true # Automatically generates a secure random string
       - key: FRONTEND_URL
-        value: https://certificates.spheronixtechnology.com
+        value: https://altscertificate.spheronixtechnology.in
 
   # ----------------------------------------
   # FRONTEND - React (Vite) Static Site
