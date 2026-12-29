@@ -3,14 +3,15 @@ const ActivityLog = require('../models/ActivityLog');
 const { generateCertificateId } = require('../utils/idGenerator');
 const { generateQR } = require('./qr.service');
 const { generatePDF } = require('./pdf.service');
+const { getVerificationBaseUrl } = require('../utils/urlHelper');
 
-const createCertificate = async (certificateData, adminId) => {
+const createCertificate = async (certificateData, adminId, requestOrigin) => {
   try {
     // 1. Generate sequential ID
     const certificateId = await generateCertificateId();
     
     // 2. Create Verification URL
-    const frontendUrl = process.env.FRONTEND_URL || 'https://certificate.spheronixtechnology.com';
+    const frontendUrl = getVerificationBaseUrl(requestOrigin);
     const verificationUrl = `${frontendUrl}/verify/${certificateId}`;
 
     // 3. Generate QR Code
@@ -47,11 +48,11 @@ const createCertificate = async (certificateData, adminId) => {
   }
 };
 
-const recoverPdf = async (certificateId) => {
+const recoverPdf = async (certificateId, requestOrigin) => {
   const certificate = await Certificate.findOne({ certificateId });
   if (!certificate) return null;
 
-  const frontendUrl = process.env.FRONTEND_URL || 'https://certificate.spheronixtechnology.com';
+  const frontendUrl = getVerificationBaseUrl(requestOrigin);
   const verificationUrl = `${frontendUrl}/verify/${certificateId}`;
   const qrPath = await generateQR(certificateId, verificationUrl);
   const pdfPath = await generatePDF(certificate, qrPath);
