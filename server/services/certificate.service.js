@@ -48,12 +48,14 @@ const createCertificate = async (certificateData, adminId, requestOrigin) => {
   }
 };
 
-const recoverPdf = async (certificateId, requestOrigin) => {
+const recoverPdf = async (certificateId) => {
   const certificate = await Certificate.findOne({ certificateId });
   if (!certificate) return null;
 
-  const frontendUrl = getVerificationBaseUrl(requestOrigin);
-  const verificationUrl = `${frontendUrl}/verify/${certificateId}`;
+  // Reuse the link saved at issue time so the QR matches the printed copy.
+  // This route is public, so never build the link from request headers.
+  const verificationUrl = certificate.verificationUrl
+    || `${getVerificationBaseUrl()}/verify/${certificateId}`;
   const qrPath = await generateQR(certificateId, verificationUrl);
   const pdfPath = await generatePDF(certificate, qrPath);
   return pdfPath;

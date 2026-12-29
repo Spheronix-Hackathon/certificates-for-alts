@@ -43,7 +43,9 @@ app.use(cors({
       'https://altscertificate.spheronixtechnology.in',
       'https://www.altscertificate.spheronixtechnology.in',
       'https://certificates.spheronixtechnology.in',
-      'https://certificate.spheronixtechnology.in'
+      'https://certificate.spheronixtechnology.in',
+      // Printed QR codes on issued certificates open this address. Do not remove.
+      'https://certificates-for-alts-frontend.onrender.com'
     ];
     
     if (process.env.FRONTEND_URL) {
@@ -92,7 +94,7 @@ app.use('/pdfs', express.static(path.join(__dirname, 'pdfs'), staticOptions));
 app.get('/pdfs/:fileName', async (req, res, next) => {
   try {
     const certificateId = req.params.fileName.replace('.pdf', '');
-    const pdfPath = await recoverPdf(certificateId, req.get('origin') || req.get('referer'));
+    const pdfPath = await recoverPdf(certificateId);
     if (!pdfPath) return res.status(404).json({ success: false, message: 'Certificate not found' });
     
     // Serve the newly generated file
