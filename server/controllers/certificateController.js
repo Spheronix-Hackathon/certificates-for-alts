@@ -7,7 +7,7 @@ const { createCertificate } = require('../services/certificate.service');
 // @access  Private (Admin/HR)
 const addCertificate = async (req, res, next) => {
   try {
-    const certificate = await createCertificate(req.body, req.user._id);
+    const certificate = await createCertificate(req.body, req.user._id, req.get('origin'));
     res.status(201).json({ success: true, data: certificate });
   } catch (error) {
     next(error);
