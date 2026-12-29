@@ -39,7 +39,11 @@ app.use(cors({
       'https://certificate.spheronixtechnology.com',
       'https://company-certificate-frontend.onrender.com',
       'https://www.altscertificate.spheronixtechnology.com',
-      'https://altscertificate.spheronixtechnology.com'
+      'https://altscertificate.spheronixtechnology.com',
+      'https://altscertificate.spheronixtechnology.in',
+      'https://www.altscertificate.spheronixtechnology.in',
+      'https://certificates.spheronixtechnology.in',
+      'https://certificate.spheronixtechnology.in'
     ];
     
     if (process.env.FRONTEND_URL) {
@@ -47,7 +51,9 @@ app.use(cors({
       allowedOrigins.push(...envUrls);
     }
 
-    if (!origin || allowedOrigins.includes(origin)) {
+    const isAllowedInSubdomain = origin && /^https:\/\/([a-z0-9-]+\.)*spheronixtechnology\.in$/i.test(origin);
+
+    if (!origin || allowedOrigins.includes(origin) || isAllowedInSubdomain) {
       callback(null, true);
     } else {
       console.warn(`Blocked by CORS: ${origin}`);
@@ -86,7 +92,7 @@ app.use('/pdfs', express.static(path.join(__dirname, 'pdfs'), staticOptions));
 app.get('/pdfs/:fileName', async (req, res, next) => {
   try {
     const certificateId = req.params.fileName.replace('.pdf', '');
-    const pdfPath = await recoverPdf(certificateId);
+    const pdfPath = await recoverPdf(certificateId, req.get('origin') || req.get('referer'));
     if (!pdfPath) return res.status(404).json({ success: false, message: 'Certificate not found' });
     
     // Serve the newly generated file
