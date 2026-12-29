@@ -7,6 +7,7 @@ const ActivityLog = require('../models/ActivityLog');
 const { generateCertificateId } = require('../utils/idGenerator');
 const { generateQR } = require('../services/qr.service');
 const { generatePDF } = require('../services/pdf.service');
+const { getVerificationBaseUrl } = require('../utils/urlHelper');
 
 // @desc    Download sample excel for bulk upload
 // @route   GET /api/certificates/bulk/sample
@@ -205,7 +206,6 @@ const generateBulkCertificates = async (req, res) => {
       fs.mkdirSync(batchFolder, { recursive: true });
     }
 
-
     let generatedCount = 0;
     let failedCount = 0;
     const errors = [];
@@ -239,7 +239,7 @@ const generateBulkCertificates = async (req, res) => {
             createdBy: req.user._id
           };
 
-          const frontendUrl = process.env.FRONTEND_URL;
+          const frontendUrl = getVerificationBaseUrl(req.get('origin'));
           const verificationUrl = `${frontendUrl}/verify/${certificateId}`;
           certificateData.verificationUrl = verificationUrl;
 
@@ -328,7 +328,7 @@ const generateBulkCertificates = async (req, res) => {
     });
 
   } catch (error) {
-    fs.appendFileSync(path.join(__dirname, '..', 'error.log'), new Date().toISOString() + '\\n' + (error.stack || error) + '\\n\\n');
+    fs.appendFileSync(path.join(__dirname, '..', 'error.log'), new Date().toISOString() + '\n' + (error.stack || error) + '\n\n');
     console.error('Bulk generation error:', error);
     res.status(500).json({ success: false, message: 'Server Error during bulk generation', error: error.message });
   }
